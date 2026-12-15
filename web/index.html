@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KickScan — Fußballanalyse für Amateurvereine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">⚽ KickScan</div>
+  <div class="sub">Lokale Spielanalyse · feste Kamera · kein Cloud-Upload</div>
+  <div id="health" class="health">…</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Neues Spiel (Video)</h2>
+    <form id="uploadForm">
+      <label>Name <input name="name" value="Heimspiel" required></label>
+      <label>Feld
+        <select name="preset">
+          <option value="11er" selected>11er (105×68 m)</option>
+          <option value="9er">9er (75×50 m)</option>
+          <option value="7er">7er (60×40 m)</option>
+          <option value="5er">5er (40×25 m)</option>
+        </select>
+      </label>
+      <label class="file">Videodatei <input type="file" name="video" accept="video/*" required></label>
+      <button type="submit">Analysieren</button>
+    </form>
+    <p class="hint">Tipp: Kamera fest auf einem Mast (Mittellinie, hoch), ganzes Feld im Bild, kein Ton nötig. Kalibrierung danach im Detail-Panel (4 Ecken anklicken) — ganz ohne Neu-Analyse.</p>
+  </section>
+
+  <section class="card">
+    <h2>Live-Aufnahme (RTSP, feste Kamera)</h2>
+    <form id="liveForm">
+      <label>Name <input name="name" value="Live-Spiel"></label>
+      <label>RTSP-URL <input name="rtsp_url" placeholder="rtsp://192.168.1.50:554/stream" required size="34"></label>
+      <label>Verzögerung (s) <input name="delay_sec" type="number" value="300" min="0" max="3600"></label>
+      <label>Feld
+        <select name="preset">
+          <option value="11er" selected>11er</option><option value="9er">9er</option>
+          <option value="7er">7er</option><option value="5er">5er</option>
+        </select>
+      </label>
+      <button type="submit">Aufnahme starten</button>
+    </form>
+    <p class="hint">Die Auswertung läuft der Aufnahme um die eingestellte Verzögerung hinterher (Standard 5 Min). Beenden über „Stopp“ in der Match-Liste.</p>
+    <div id="liveStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>Spiele</h2>
+    <div id="matches" class="matches">Noch keine Spiele.</div>
+  </section>
+
+  <section class="card" id="detailCard" hidden>
+    <h2 id="detailTitle">Spiel-Detail</h2>
+    <div id="detailMeta" class="hint"></div>
+    <div class="statsRow" id="teamStats"></div>
+
+    <h3>Spielfeld (Replay)</h3>
+    <div class="pitchWrap">
+      <canvas id="heatCanvas" width="840" height="544" hidden></canvas>
+      <svg id="pitch" viewBox="0 0 105 68" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="row">
+      <button id="playBtn" type="button">▶ Replay</button>
+      <input id="scrub" type="range" min="0" max="100" value="0" step="0.1">
+      <span id="scrubTime">0:00</span>
+      <label><input type="checkbox" id="heatToggle"> Heatmap</label>
+      <a id="csvLink" href="#" target="_blank">Tracks als CSV ⭳</a>
+    </div>
+    <div id="events" class="events"></div>
+
+    <h3>Spieler (Video-Tracking)</h3>
+    <div class="tableWrap"><table id="playerTable">
+      <thead><tr><th>ID</th><th>Team</th><th>Distanz</th><th>Ø km/h</th><th>Top km/h</th><th>Sprints</th><th>Minuten</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3>Kalibrierung (4 Ecken anklicken: TL → TR → BR → BL)</h3>
+    <div class="calWrap">
+      <img id="calFrame" alt="Spielfeld-Standbild">
+      <canvas id="calCanvas"></canvas>
+    </div>
+    <div class="row">
+      <button id="calReset" type="button">Punkte löschen</button>
+      <button id="calSave" type="button">Kalibrierung speichern &amp; neu berechnen</button>
+      <span id="calInfo" class="hint"></span>
+    </div>
+
+    <h3>GPS-Handys (Laufdaten pro Spieler)</h3>
+    <form id="gpsForm">
+      <label>Spieler-Label <input name="label" placeholder="z. B. P07 oder Name" required></label>
+      <label class="file">GPX/CSV <input type="file" name="file" accept=".gpx,.kml,.csv" required></label>
+      <label>Ecken als GPS „lat,lon;lat,lon;lat,lon;lat,lon“ (optional, für Pitch-Koordinaten)
+        <input name="corners" size="52" placeholder="48.0000,9.0000;..."></label>
+      <button type="submit">GPS importieren</button>
+    </form>
+    <div id="gpsList"></div>
+
+    <h3>Externe Tracks importieren (z. B. Gegen-Export)</h3>
+    <form id="importForm">
+      <label>Name <input name="name" value="Import"></label>
+      <label class="file">Track-JSON <input type="file" name="file" accept=".json" required></label>
+      <button type="submit">Importieren</button>
+    </form>
+  </section>
+
+  <section class="card dsgvo">
+    <h2>🔒 Datenschutz (lokal by design)</h2>
+    <p>Alles bleibt auf diesem Server: kein Cloud-Upload, keine Telemetrie, kein Ton in den Aufnahmen, keine Gesichtserkennung. Rohvideos/GPS werden nach der eingestellten Frist automatisch gelöscht. Vorlagen für Zweckfestlegung, Hinweisschild und Löschkonzept liegen im Projektordner <code>privacy/</code>.</p>
+  </section>
+</main>
+<footer>KickScan · MIT · Bausteine: pitch-eye-Konzept, Gegen-Interop, Roboflow sports/supervision (MIT), ByteTrack</footer>
+<script src="app.js"></script>
+</body>
+</html>

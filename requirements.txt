@@ -1,0 +1,8 @@
+# KickScan Kern-Abhängigkeiten (leicht, kein torch nötig)
+# YOLO/ByteTrack (ultralytics/supervision) installiert der VM-Installer
+# optional dazu (--no-yolo überspringt es; dann läuft nur der Demo-Detektor).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+opencv-python-headless>=4.8
+numpy>=1.26

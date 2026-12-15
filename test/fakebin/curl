@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Mock: curl – KickScan-Healthchecks (Installer-Host + Inner in der VM).
+# 200 nur wenn kickscan.service aktiv (systemctl-Mock setzt den Marker).
+set -uo pipefail
+
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+mkdir -p "$STATE/curl-calls"
+
+out=""
+url=""
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+    a="${args[$i]}"
+    case "$a" in
+        -o | --output) out="${args[$((i + 1))]:-}"; ;;
+        -w) ;;
+        -*) ;;
+        http://*|https://*) url="$a" ;;
+        *) ;;
+    esac
+done
+echo "$url" >> "$STATE/curl-calls/urls.log"
+
+case "$url" in
+    *"/api/health"*)
+        if [[ -f "$STATE/systemd/kickscan.service.active" ]]; then
+            printf '200'
+        else
+            printf '000'
+        fi
+        ;;
+    http://127.0.0.1:*|http://10.0.0.*)
+        if [[ -f "$STATE/systemd/kickscan.service.active" ]]; then
+            printf '200'
+        else
+            printf '000'
+        fi
+        ;;
+    "")
+        if [[ "$out" == "/dev/null" && -f "$STATE/systemd/kickscan.service.active" ]]; then
+            printf '200'
+        else
+            printf '000'
+        fi
+        ;;
+    *)
+        echo "mock-curl: unerwartete URL: $url" >&2
+        exit 6
+        ;;
+esac
+exit 0

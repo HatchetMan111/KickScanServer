@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Mock: python3 – venv-Erzeugung + pip-Durchgriff für den Inner-Lauf.
+# -m venv <dir> → legt <dir>/bin/{python,pip} als Stubs an.
+# -m pip        → an den pip-Stub desselben venv delegieren (loggt Calls).
+# -c "...torch..." → CUDA-Check (HARNESS_TORCH_FAIL=1 → Fehler)
+set -uo pipefail
+
+STATE="${HARNESS_STATE:-/tmp}"
+
+handle_code() {
+    local code="$1"
+    case "$code" in
+        *torch*)
+            if [[ "${HARNESS_TORCH_FAIL:-0}" == "1" ]]; then
+                echo "AssertionError: CUDA nicht verfuegbar" >&2
+                exit 1
+            fi
+            echo "CUDA OK: NVIDIA GeForce RTX 4060"
+            exit 0
+            ;;
+        *)
+            exit 0
+            ;;
+    esac
+}
+
+write_stubs() {
+    local dir="$1"
+    mkdir -p "$dir/bin"
+    local self_src=""
+    self_src=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")
+    cp "$self_src" "$dir/bin/python"
+    chmod +x "$dir/bin/python"
+    cat > "$dir/bin/pip" <<'PIPSTUB'
+#!/usr/bin/env bash
+set -uo pipefail
+STATE="${HARNESS_STATE:-/tmp}"
+mkdir -p "$STATE"
+echo "pip $*" >> "$STATE/pip-calls.log"
+exit 0
+PIPSTUB
+    chmod +x "$dir/bin/pip"
+}
+
+if [[ "${1:-}" == "-m" && "${2:-}" == "venv" ]]; then
+    vdir="${3:?venv-Ziel fehlt}"
+    write_stubs "$vdir"
+    echo "mock-python3: venv $vdir erzeugt"
+    exit 0
+fi
+if [[ "${1:-}" == "-m" && "${2:-}" == "pip" ]]; then
+    bindir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    shift 2
+    exec "$bindir/pip" "$@"
+fi
+if [[ "${1:-}" == "-c" ]]; then
+    handle_code "${2:-}"
+fi
+if [[ "${1:-}" == "--version" || "${1:-}" == "-V" ]]; then
+    echo "Python 3.13.5 (mock)"
+    exit 0
+fi
+case "${1:-}" in
+    *cuda-check*) handle_code "import torch; torch.cuda.is_available()" ;;
+esac
+echo "mock-python3: $*"
+exit 0

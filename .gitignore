@@ -1,0 +1,13 @@
+# Laufzeitdaten (DSGVO: keine Spieldaten im Repo!)
+data/
+runs/
+outputs/
+*.db
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+# Installer-Logs/Harness-State
+/tmp/
+tests/assets/dummy.qcow2
+*.part

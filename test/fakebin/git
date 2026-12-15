@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Mock: git – clone kopiert das lokale Repo ($KS_LOCAL_REPO), pull meldet nur.
+set -uo pipefail
+
+STATE="${HARNESS_STATE:-/tmp}"
+mkdir -p "$STATE"
+echo "git $*" >> "$STATE/git-calls.log"
+
+case "${1:-}" in
+    clone)
+        # git clone [--depth 1] <url> <ziel>
+        dest="${@: -1}"
+        src="${KS_LOCAL_REPO:?KS_LOCAL_REPO fehlt (Harness-Repo-Pfad)}"
+        mkdir -p "$dest"
+        (cd "$src" && tar cf - --exclude=.git --exclude=data . ) | (cd "$dest" && tar xf -)
+        echo "mock-git: clone $src → $dest"
+        exit 0
+        ;;
+    -C)
+        echo "mock-git: $* (ok)"
+        exit 0
+        ;;
+    *)
+        echo "mock-git: $*"
+        exit 0
+        ;;
+esac
