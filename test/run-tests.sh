@@ -326,6 +326,16 @@ case_zero_fallback() {
     assert_contains "$OUT" "Web-UI" "Status-Output vollständig"
 }
 
+case_zero_fallback_combo() {
+    # Exakte Einzeiler-Form mit Optionen: bash -c "$(...)" --status --id 206
+    # ($0="--status", $@="--id 206" – beides muss kombiniert werden)
+    OUT=$(bash -c "$(cat "$INSTALLER")" --status --id 206 < /dev/null 2>&1)
+    RC=$?
+    assert_eq "$RC" 0 "Exit-Code 0 (\$0-Fallback mit --id)"
+    assert_contains "$OUT" "VM 206" "explizite --id 206 aus \$0+\$@ erkannt"
+    assert_contains "$OUT" "?token=seededtoken" "Token-URL im Status"
+}
+
 case_error_chain() {
     run_installer
     assert_eq "$RC" 9 "qm create-Fehler → Exit-Code 9 durchgereicht"
@@ -370,7 +380,8 @@ declare -A PRESETS=(
     [update_stopped]=existing-stopped [status_running]=status-running
     [status_stopped]=status-stopped [uninstall_yes]=uninstall
     [uninstall_confirm]=uninstall [dup_hostname]=dup [help]=fresh
-    [zero_fallback]=status-running [error_chain]=fresh [invalid_args]=fresh
+    [zero_fallback]=status-running [zero_fallback_combo]=status-running
+    [error_chain]=fresh [invalid_args]=fresh
     [id_occupied_die]=occupied200
 )
 
@@ -435,7 +446,7 @@ CASES=(
     fresh_install id_skip gpu_none no_yolo delay_option no_gpu_die iommu_off_die
     driver_inuse_die prepare_host driver_reboot update_stopped status_running
     status_stopped uninstall_yes uninstall_confirm dup_hostname help
-    zero_fallback error_chain invalid_args id_occupied_die non_root
+    zero_fallback zero_fallback_combo error_chain invalid_args id_occupied_die non_root
 )
 
 cleanup() { rm -rf "$WORK"; }

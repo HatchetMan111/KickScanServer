@@ -654,7 +654,9 @@ phase_driver() {
     apt-get update -qq
     local pkgs="ca-certificates curl python3 python3-venv python3-pip git ffmpeg qemu-guest-agent pciutils"
     if [[ "$GPU_INNER" == "cuda" ]]; then
-        pkgs="$pkgs nvidia-driver linux-headers-$(uname -r)"
+        # build-essential+dkms: NVIDIA-Kernelmodul wird per DKMS gebaut –
+        # ohne Compiler schlägt die Treiber-Installation in der VM fehl.
+        pkgs="$pkgs nvidia-driver linux-headers-$(uname -r) build-essential dkms"
     fi
     # shellcheck disable=SC2086  # Wortliste ist Absicht
     apt-get install -y -qq $pkgs >/dev/null
@@ -703,9 +705,11 @@ phase_app() {
 
     if [[ "$WITH_YOLO_INNER" == "1" ]]; then
         echo ">>> YOLO (ultralytics/supervision) + torch"
+        # PyPI-torch zuerst: Debian 13 liefert Python 3.13, dafür gibt es
+        # keine cu121-Wheels mehr – aktuelles PyPI-torch bringt CUDA mit.
         if [[ "$GPU_INNER" == "cuda" ]]; then
-            "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cu121 || \
-            "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision
+            "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision || \
+            "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cu121
         else
             "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu || \
             "$APP_DIR/venv/bin/python" -m pip install --quiet torch torchvision
