@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# KickScan-Proxmox Mock-Harness (kein Proxmox-Host nötig)
+# KickScanServer Mock-Harness (kein Proxmox-Host nötig)
 #
 # Läuft als unprivilegierter User: `unshare -rm` mappt auf root (EUID 0 →
 # Root-Prüfung testbar) und isoliert Schreibpfade per Mount-Namespace.
@@ -472,7 +472,7 @@ if [[ "$MODE" == "--ns-setup" || "$MODE" == "--inner" ]]; then
 fi
 
 mkdir -p "$WORK"
-echo "🧪 KickScan-Proxmox Mock-Harness"
+echo "🧪 KickScanServer Mock-Harness"
 echo "   Installer: $INSTALLER"
 
 mkdir -p "$ASSETS"

@@ -1,4 +1,6 @@
-# ⚽ KickScan-Proxmox
+# ⚽ KickScan — Amateur-Fußballanalyse (Proxmox-VM)
+
+> Repository: [github.com/HatchetMan111/KickScanServer](https://github.com/HatchetMan111/KickScanServer)
 
 **Lokale Fußballanalyse für Amateurvereine** — eine Proxmox-VM, die Spiele
 von **einer festen Kamera aufs ganze Spielfeld** (kein Schwenk nötig)
@@ -21,17 +23,17 @@ Einmalig nur für GPU-Passthrough auf dem Proxmox-Host als `root`:
 
 ```bash
 # 1) Host fürs Durchreichen vorbereiten (vfio/IOMMU), danach Host NEU STARTEN
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --prepare-host
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --prepare-host
 
 # 2) VM installieren (erkennt die NVIDIA-GPU automatisch)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)"
 ```
 
 Ohne GPU (CPU-Demo, langsam) oder mit Optionen:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --gpu none --no-yolo
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --delay-sec 600 --port 8799 --id 210
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --gpu none --no-yolo
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --delay-sec 600 --port 8799 --id 210
 ```
 
 Die Summary am Ende zeigt die Web-UI-URL **mit Token** — diese URL im
@@ -125,9 +127,9 @@ curl -X POST "http://127.0.0.1:8785/api/admin/purge?token=<TOKEN>"
 Update/Status/Deinstall (auf dem Proxmox-Host):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --update
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --status
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)" --uninstall --yes
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --status
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)" --uninstall --yes
 ```
 
 ## Entwicklung lokal (ohne Proxmox)

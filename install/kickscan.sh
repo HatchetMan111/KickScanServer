@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  ⚽ KickScan – One-Click-Installer (Proxmox VE, VM + optionale GPU)
-#  https://github.com/HatchetMan111/KickScan-Proxmox
+#  https://github.com/HatchetMan111/KickScanServer
 #
 #  Installiert KickScan als VM: Amateur-Fußballanalyse von EINER festen
 #  Kamera aufs ganze Spielfeld (kein Schwenk) — Spieler-/Ball-Tracking,
@@ -16,7 +16,7 @@
 #      eher für Tests/kleine Feldgrößen nach dem Spiel.
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)"
 #
 #  Update / Deinstall / Status / Host vorbereiten / Debug:
 #    ... " --update | ... " --uninstall | ... " --status | ... " --prepare-host | ... " --debug
@@ -28,7 +28,7 @@ set -Eeuo pipefail
 # ── Defaults ────────────────────────────────────────────────────────────────
 APP_NAME="kickscan"
 REPO_OWNER="HatchetMan111"
-REPO_NAME="KickScan-Proxmox"
+REPO_NAME="KickScanServer"
 REPO_URL="https://github.com/${REPO_OWNER}/${REPO_NAME}.git"
 VM_ID=""                     # leer = automatisch nächste freie ID (qm+pct)
 ID_SCAN_START=200
@@ -61,7 +61,7 @@ SSH_KEY_DIR="${KICKSCAN_SSH_KEY_DIR:-/root/.kickscan-vm}"
 VM_ROOT_PASSWORD=""
 LOG_FILE="/tmp/${APP_NAME}-installer-$(date +%Y%m%d-%H%M%S).log"
 # shellcheck disable=SC2016  # Single Quotes sind Absicht (Einzeiler-Vorlage)
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScan-Proxmox/main/install/kickscan.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KickScanServer/main/install/kickscan.sh)"'
 
 # Pfade in der VM überschreibbar (Harness: /etc im User-NS nicht beschreibbar)
 KS_APP_DIR="${KS_APP_DIR:-/opt/kickscan}"
@@ -371,11 +371,11 @@ do_prepare_host() {
 
     mkdir -p "$(dirname "$VFIO_CONF")" "$(dirname "$NVIDIA_BLACKLIST_FILE")" "$(dirname "$MODULES_LOAD_FILE")"
     cat > "$VFIO_CONF" <<EOF
-# KickScan-Proxmox: NVIDIA-GPU per vfio an VM übergeben (von --prepare-host)
+# KickScanServer: NVIDIA-GPU per vfio an VM übergeben (von --prepare-host)
 options vfio-pci ids=${ids} disable_vga=1
 EOF
     cat > "$NVIDIA_BLACKLIST_FILE" <<'EOF'
-# KickScan-Proxmox: Host-nvidia-Treiber sperren (GPU gehört der VM)
+# KickScanServer: Host-nvidia-Treiber sperren (GPU gehört der VM)
 blacklist nvidia
 blacklist nvidia_uvm
 blacklist nvidia_drm
@@ -612,7 +612,7 @@ GPU_INNER="${GPU_MODE:-cuda}"          # cuda | cpu
 WITH_YOLO_INNER="${WITH_YOLO:-1}"
 DELAY_SEC_INNER="${DELAY_SEC:-300}"
 RETENTION_DAYS_INNER="${RETENTION_DAYS:-30}"
-REPO_URL_INNER="${REPO_URL:-https://github.com/HatchetMan111/KickScan-Proxmox.git}"
+REPO_URL_INNER="${REPO_URL:-https://github.com/HatchetMan111/KickScanServer.git}"
 UPDATE_INNER="${KS_UPDATE:-0}"
 APP_DIR="${KS_APP_DIR:-/opt/kickscan}"
 DATA_DIR="${KS_DATA_DIR:-/var/lib/kickscan}"
